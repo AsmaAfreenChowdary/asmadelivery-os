@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Delivery OS — AI Delivery Operating System</title>
+<style>
+  :root{
+    --ink:#1a1a18; --ink-soft:#5f5e5a; --ink-mute:#8a8980;
+    --bg:#faf9f6; --card:#ffffff; --border:#e5e3db;
+    --accent:#1D9E75; --accent-dark:#085041; --accent-tint:#E1F5EE;
+    --high:#A32D2D; --high-tint:#FCEBEB;
+    --med:#854F0B; --med-tint:#FAEEDA;
+    --low:#185FA5; --low-tint:#E6F1FB;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:2.5rem 1.5rem 4rem;}
+  header{display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem;}
+  .brand{display:flex; align-items:center; gap:.6rem;}
+  .brand .mark{
+    width:34px; height:34px; border-radius:8px; background:var(--ink);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-weight:600; font-size:16px;
+  }
+  .brand h1{font-size:17px; font-weight:600; margin:0;}
+  .brand p{font-size:12px; color:var(--ink-mute); margin:0;}
+  .tag{font-size:11px; letter-spacing:.04em; color:var(--ink-mute); border:1px solid var(--border); padding:4px 10px; border-radius:20px;}
+
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:1.5rem; margin-bottom:1.25rem;}
+  .panel h2{font-size:14px; font-weight:600; margin:0 0 .9rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em;}
+
+  textarea{
+    width:100%; min-height:180px; border:1px solid var(--border); border-radius:10px;
+    padding:12px 14px; font-size:14px; font-family:inherit; color:var(--ink); resize:vertical;
+    background:#fdfdfc;
+  }
+  textarea:focus{outline:none; border-color:var(--accent);}
+
+  .row{display:flex; gap:.6rem; margin-top:1rem; flex-wrap:wrap; align-items:center;}
+  button{
+    font-family:inherit; font-size:13.5px; font-weight:600; border-radius:8px; padding:10px 16px;
+    cursor:pointer; border:1px solid var(--border); background:#fff; color:var(--ink); transition:.15s;
+  }
+  button:hover{border-color:var(--ink-mute);}
+  button.primary{background:var(--ink); color:#fff; border-color:var(--ink);}
+  button.primary:hover{background:#000;}
+  button:disabled{opacity:.5; cursor:not-allowed;}
+  .hint{font-size:12.5px; color:var(--ink-mute); margin-left:auto;}
+
+  .keyrow{display:flex; gap:.6rem; align-items:center;}
+  .keyrow input{
+    flex:1; font-family:inherit; font-size:13px; border:1px solid var(--border); border-radius:8px;
+    padding:9px 12px; background:#fdfdfc;
+  }
+  .keyrow input:focus{outline:none; border-color:var(--accent);}
+
+  .status{font-size:13px; color:var(--ink-mute); min-height:18px; margin-top:.6rem;}
+  .status.err{color:var(--high);}
+
+  .tabs{display:flex; gap:4px; margin-bottom:1rem; border-bottom:1px solid var(--border);}
+  .tab{
+    padding:9px 4px; margin-right:1.4rem; font-size:13.5px; font-weight:600; color:var(--ink-mute);
+    cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;
+  }
+  .tab.active{color:var(--ink); border-bottom-color:var(--accent);}
+
+  .card{border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:10px; background:#fdfdfc;}
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .card-title{font-size:14px; font-weight:600;}
+  .card-meta{font-size:12.5px; color:var(--ink-mute); margin-top:2px;}
+  .badge{font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px; white-space:nowrap;}
+  .b-high{background:var(--high-tint); color:var(--high);}
+  .b-medium{background:var(--med-tint); color:var(--med);}
+  .b-low{background:var(--low-tint); color:var(--low);}
+  .b-type{background:var(--accent-tint); color:var(--accent-dark);}
+
+  ul.bullets{margin:0; padding-left:1.1rem;}
+  ul.bullets li{margin-bottom:.5rem; font-size:14px;}
+
+  .prose{font-size:14.5px; white-space:pre-wrap;}
+  .empty{color:var(--ink-mute); font-size:13.5px; padding:1rem 0;}
+  .footer{text-align:center; font-size:12px; color:var(--ink-mute); margin-top:2rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="mark">D</div>
+      <div>
+        <h1>Delivery OS</h1>
+        <p>AI delivery operating system, powered by Claude</p>
+      </div>
+    </div>
+    <div class="tag">HACKATHON MVP</div>
+  </header>
+
+  <div class="panel">
+    <h2>Sprint inputs</h2>
+    <textarea id="inputBox" placeholder="Paste standup notes, a Jira export, a Slack thread, or a stakeholder email — any mix, any format."></textarea>
+    <div class="row">
+      <button id="sampleBtn">Load sample sprint data</button>
+      <button id="synthBtn" class="primary">Synthesize sprint artifacts</button>
+      <span class="hint" id="statusHint"></span>
+    </div>
+  </div>
+
+  <div class="panel" id="keyPanel">
+    <h2>Claude API key</h2>
+    <div class="keyrow">
+      <input id="apiKey" type="password" placeholder="sk-ant-... (used only in this browser tab, never stored)">
+      <button id="toggleKey">Show</button>
+    </div>
+    <div class="status" id="statusMsg"></div>
+  </div>
+
+  <div class="panel" id="resultsPanel" style="display:none;">
+    <div class="tabs">
+      <div class="tab active" data-tab="summary">Sprint summary</div>
+      <div class="tab" data-tab="raid">RAID log</div>
+      <div class="tab" data-tab="risks">Risk flags</div>
+      <div class="tab" data-tab="update">Status update</div>
+    </div>
+    <div id="tabContent"></div>
+  </div>
+
+  <div class="footer">Built with the Claude API · claude-sonnet-4-6</div>
+</div>
+
+<script>
+const SAMPLE = `STANDUP NOTES (Day 8 of 10):
+- Priya: Finished the payment-retry logic (PROJ-214). Blocked on staging creds from DevOps since Tuesday.
+- Marcus: Frontend for the refund flow is 80% done. Found the refund API doesn't support partial refunds — that's a gap we didn't scope.
+- Aisha: On PTO Thu-Fri, heads up that checkout QA will slip a day.
+
+JIRA EXPORT (open tickets):
+PROJ-214 Payment retry logic - In Progress - Priya - Due today (at risk)
+PROJ-221 Refund UI - In Progress - Marcus - Due in 2 days
+PROJ-230 Partial refund API support - NOT STARTED - Unassigned - not in original sprint scope
+PROJ-198 Checkout QA pass - Blocked - Aisha - due end of sprint
+
+SLACK THREAD (#proj-delivery):
+Marcus: "quick q - does finance actually need partial refunds for the v1 launch or can that be v1.1?"
+Priya: "no idea, that's a call for the stakeholder side"
+DevOps-bot: "staging creds for payment service delayed, ETA tomorrow AM, unrelated infra migration"
+
+STAKEHOLDER EMAIL (from client, Head of Ops):
+"Following up - our finance team just flagged that partial refunds are a hard requirement for the launch, not optional. Can you confirm this is in scope for the release on Friday? Also would like a status update ahead of Thursday's steering call."`;
+
+let currentData = null;
+
+document.getElementById('sampleBtn').onclick = () => {
+  document.getElementById('inputBox').value = SAMPLE;
+};
+
+document.getElementById('toggleKey').onclick = () => {
+  const el = document.getElementById('apiKey');
+  const btn = document.getElementById('toggleKey');
+  if(el.type === 'password'){ el.type='text'; btn.textContent='Hide'; }
+  else { el.type='password'; btn.textContent='Show'; }
+};
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    render(t.dataset.tab);
+  };
+});
+
+function badgeClass(sev){
+  sev = (sev||'').toLowerCase();
+  if(sev.includes('high')) return 'b-high';
+  if(sev.includes('med')) return 'b-medium';
+  return 'b-low';
+}
+
+function render(tab){
+  const el = document.getElementById('tabContent');
+  if(!currentData){ el.innerHTML = '<div class="empty">No artifacts yet.</div>'; return; }
+
+  if(tab === 'summary'){
+    el.innerHTML = '<ul class="bullets">' +
+      (currentData.sprint_summary||[]).map(b=>`<li>${escapeHtml(b)}</li>`).join('') + '</ul>';
+  } else if(tab === 'raid'){
+    el.innerHTML = (currentData.raid_log||[]).map(item => `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <span class="badge b-type">${escapeHtml(item.type||'Item')}</span>
+            <div class="card-title" style="margin-top:6px;">${escapeHtml(item.item||'')}</div>
+            <div class="card-meta">Owner: ${escapeHtml(item.owner||'Unassigned')}</div>
+          </div>
+          <span class="badge ${badgeClass(item.severity)}">${escapeHtml(item.severity||'Low')}</span>
+        </div>
+      </div>`).join('') || '<div class="empty">No RAID items returned.</div>';
+  } else if(tab === 'risks'){
+    el.innerHTML = (currentData.risk_flags||[]).map(r => `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="card-title">${escapeHtml(r.risk||'')}</div>
+            <div class="card-meta">${escapeHtml(r.impact||'')}</div>
+          </div>
+          <span class="badge ${badgeClass(r.severity)}">${escapeHtml(r.severity||'Low')}</span>
+        </div>
+      </div>`).join('') || '<div class="empty">No risks flagged.</div>';
+  } else if(tab === 'update'){
+    el.innerHTML = `<div class="card"><p class="prose">${escapeHtml(currentData.status_update||'')}</p></div>`;
+  }
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.getElementById('synthBtn').onclick = async () => {
+  const input = document.getElementById('inputBox').value.trim();
+  const key = document.getElementById('apiKey').value.trim();
+  const statusMsg = document.getElementById('statusMsg');
+  const statusHint = document.getElementById('statusHint');
+  const btn = document.getElementById('synthBtn');
+
+  if(!input){ statusMsg.textContent = 'Paste some sprint inputs first, or load the sample data.'; statusMsg.className='status err'; return; }
+  if(!key){ statusMsg.textContent = 'Enter your Claude API key above.'; statusMsg.className='status err'; return; }
+
+  btn.disabled = true;
+  statusMsg.textContent = '';
+  statusMsg.className = 'status';
+  statusHint.textContent = 'Claude is synthesizing across all inputs...';
+
+  const systemPrompt = `You are the reasoning engine behind Delivery OS, an AI console for Scrum Masters and PMs. You will receive raw, unstructured sprint inputs (standup notes, Jira exports, Slack threads, stakeholder emails). Read across ALL of them and return ONLY a single JSON object, no markdown fences, no preamble, no commentary, with this exact shape:
+{
+  "sprint_summary": ["plain-language bullet on progress, blocker, or scope change", "..."],
+  "raid_log": [{"type":"Risk|Assumption|Issue|Dependency","item":"description","owner":"name or Unassigned","severity":"High|Medium|Low"}],
+  "risk_flags": [{"risk":"short risk name","impact":"one sentence on schedule/budget impact","severity":"High|Medium|Low"}],
+  "status_update": "4-6 sentences of exec-ready prose, paste-ready for a stakeholder email, summarizing status, key risk, and the ask if any"
+}
+Pull out specifics: ticket IDs, named owners, and anything raised as in-scope/out-of-scope. Rank risk_flags by severity, most severe first. Return valid JSON only.`;
+
+  try{
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': key,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens: 2000,
+        system: systemPrompt,
+        messages:[{role:'user', content: input}]
+      })
+    });
+
+    if(!resp.ok){
+      const errText = await resp.text();
+      throw new Error(`API error ${resp.status}: ${errText.slice(0,200)}`);
+    }
+
+    const data = await resp.json();
+    const textBlock = (data.content||[]).find(b => b.type === 'text');
+    if(!textBlock) throw new Error('No text content in response.');
+
+    let clean = textBlock.text.trim().replace(/^```json/,'').replace(/^```/,'').replace(/```$/,'').trim();
+    currentData = JSON.parse(clean);
+
+    document.getElementById('resultsPanel').style.display = 'block';
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelector('.tab[data-tab="summary"]').classList.add('active');
+    render('summary');
+    statusHint.textContent = 'Done — four artifacts generated in one pass.';
+
+  } catch(err){
+    statusMsg.textContent = 'Something went wrong: ' + err.message;
+    statusMsg.className = 'status err';
+    statusHint.textContent = '';
+  } finally{
+    btn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
